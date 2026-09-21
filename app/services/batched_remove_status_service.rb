@@ -27,6 +27,9 @@ class BatchedRemoveStatusService < BaseService
     # cascade the delete faster without loading the associations.
     statuses_and_reblogs.each_slice(50) { |slice| Status.where(id: slice.map(&:id)).delete_all }
 
+    # TODO: remove later, when we have added appropriate foreign keys
+    PreviewCardsStatus.where(status_id: statuses_and_reblogs.pluck(:id)).in_batches.delete_all
+
     # Since we skipped all callbacks, we also need to manually
     # deindex the statuses
     Chewy.strategy.current.update(StatusesIndex, statuses_and_reblogs) if Chewy.enabled?
